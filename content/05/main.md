@@ -1,5 +1,5 @@
 ---
-title: "The affect of increasing prediction horizon at every position in a transformer on reasoning"
+title: "The effect of increasing prediction horizon at every position in a transformer on reasoning"
 date: "2026-03-10"
 main: true
 published: true

@@ -14,7 +14,11 @@ function lead(body = '') {
 
 function stamp(date) {
   if (!date) return '';
-  return new Date(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  return new Date(date).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
 }
 
 /** Frontmatter `image:` paths are under `public/` and must be root-absolute. */
@@ -32,17 +36,28 @@ export default function Notes() {
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return mains;
-    return mains
-      .map((item) => {
-        const titleMatch = item.title?.toLowerCase().includes(q);
-        const bodyMatch = item.body?.toLowerCase().includes(q);
-        if (!titleMatch && !bodyMatch) return null;
-        return { item, score: titleMatch ? 2 : 1 };
-      })
-      .filter(Boolean)
-      .sort((a, b) => b.score - a.score)
-      .map((r) => r.item);
+    let list = mains;
+
+    if (q) {
+      list = mains
+        .map((item) => {
+          const titleMatch = item.title?.toLowerCase().includes(q);
+          const bodyMatch = item.body?.toLowerCase().includes(q);
+          if (!titleMatch && !bodyMatch) return null;
+          return { item, score: titleMatch ? 2 : 1 };
+        })
+        .filter(Boolean)
+        .sort((a, b) => b.score - a.score)
+        .map((r) => r.item);
+    }
+
+    // Origin date = frontmatter date; newest first.
+    return [...list].sort((a, b) => {
+      const ad = new Date(a.date || 0).getTime();
+      const bd = new Date(b.date || 0).getTime();
+      if (ad !== bd) return bd - ad;
+      return String(a.title || '').localeCompare(String(b.title || ''));
+    });
   }, [mains, query]);
 
   return (

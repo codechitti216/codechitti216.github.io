@@ -1,5 +1,5 @@
 ---
-title: "Gaussian Splatting vs NeRFs vs Photogammetry"
+title: "Gaussian Splatting vs NeRFs vs Photogrammetry"
 date: "2026-9-21"
 main: true
 published: true
