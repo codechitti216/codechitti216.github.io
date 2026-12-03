@@ -1,17 +1,16 @@
 import { Link, useParams } from 'react-router-dom';
 import { useMemo } from 'react';
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
-import remarkMath from 'remark-math';
-import rehypeKatex from 'rehype-katex';
-import rehypeRaw from 'rehype-raw';
-import rehypeHighlight from 'rehype-highlight';
 import { getContentBySlug } from '../lib/content';
-import 'katex/dist/katex.min.css';
+import MarginProse from '../components/MarginProse';
 
 export default function NoteDetail() {
-  const { id } = useParams();
+  const params = useParams();
+  const id = params['*'] || params.id;
   const content = useMemo(() => getContentBySlug(id), [id]);
+  const parent = useMemo(
+    () => (content?.parent ? getContentBySlug(content.parent) : null),
+    [content]
+  );
 
   if (!content) {
     return (
@@ -24,98 +23,35 @@ export default function NoteDetail() {
     );
   }
 
-  // Fix image paths: replace relative paths like ../../public/assets/ with /assets/
-  const processedBody = content.body
-    .replace(/\(\.\.\/\.\.\/public\//g, '(/')
-    .replace(/src="\.\.\/\.\.\/public\//g, 'src="/');
+  const backHref = parent ? `/notes/${parent.slug}` : '/notes';
+  const backLabel = parent ? `back to ${parent.title}` : 'back to log';
 
   return (
     <div className="py-8">
-      {/* Back link */}
-      <Link to="/notes" className="text-xs text-gray-400 hover:text-gray-700 transition-colors">
-        &larr; back to log
+      <Link to={backHref} className="text-xs text-gray-400 hover:text-gray-700 transition-colors">
+        &larr; {backLabel}
       </Link>
 
-      {/* Header */}
       <div className="mt-6 mb-8 space-y-3">
-
         <h1 className="font-serif text-2xl font-semibold text-gray-900 leading-tight">
           {content.title}
         </h1>
         <div className="flex items-center gap-3 text-xs text-gray-400">
           {content.date && (
-            <time>{new Date(content.date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</time>
+            <time>
+              {new Date(content.date).toLocaleDateString('en-US', {
+                month: 'long',
+                day: 'numeric',
+                year: 'numeric',
+              })}
+            </time>
           )}
+          {parent && <span className="text-gray-400">belongs to {parent.title}</span>}
         </div>
       </div>
 
-      {/* Markdown body */}
-      <article className="prose">
-        <ReactMarkdown
-          remarkPlugins={[remarkGfm, remarkMath]}
-          rehypePlugins={[rehypeKatex, rehypeRaw, rehypeHighlight]}
-          components={{
-            img: ({ src, alt, ...props }) => {
-              const isBadge = src && (src.includes('badge') || src.includes('shields.io'));
-              if (isBadge) {
-                return <img src={src} alt={alt} className="inline-block h-5" loading="lazy" {...props} />;
-              }
-              return (
-                <figure className="my-6">
-                  <img
-                    src={src}
-                    alt={alt}
-                    className="rounded-lg border border-gray-100 w-full"
-                    loading="lazy"
-                    {...props}
-                  />
-                  {alt && (
-                    <figcaption className="mt-2 text-xs text-gray-500 text-center italic">
-                      {alt}
-                    </figcaption>
-                  )}
-                </figure>
-              );
-            },
-            a: ({ href, children, ...props }) => (
-              <a
-                href={href}
-                className="text-gray-700 underline decoration-gray-300 underline-offset-2 hover:decoration-gray-700 transition-colors"
-                target={href && href.startsWith('http') ? '_blank' : undefined}
-                rel={href && href.startsWith('http') ? 'noopener noreferrer' : undefined}
-                {...props}
-              >
-                {children}
-              </a>
-            ),
-            h1: ({ children }) => (
-              <h1 className="font-serif text-2xl font-semibold text-gray-900 mt-10 mb-4">{children}</h1>
-            ),
-            h2: ({ children }) => (
-              <h2 className="font-serif text-xl font-semibold text-gray-900 mt-8 mb-3">{children}</h2>
-            ),
-            h3: ({ children }) => (
-              <h3 className="font-serif text-lg font-medium text-gray-800 mt-6 mb-2">{children}</h3>
-            ),
-            table: ({ children }) => (
-              <div className="overflow-x-auto my-6">
-                <table className="w-full text-sm border-collapse">
-                  {children}
-                </table>
-              </div>
-            ),
-            th: ({ children }) => (
-              <th className="text-left px-3 py-2 border-b-2 border-gray-200 text-xs font-medium text-gray-500 uppercase tracking-wider">
-                {children}
-              </th>
-            ),
-            td: ({ children }) => (
-              <td className="px-3 py-2 border-b border-gray-100 text-gray-700">{children}</td>
-            ),
-          }}
-        >
-          {processedBody}
-        </ReactMarkdown>
+      <article className="prose log-prose">
+        <MarginProse body={content.body} />
       </article>
     </div>
   );

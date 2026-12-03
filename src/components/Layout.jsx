@@ -2,6 +2,9 @@ import { Link, useLocation } from 'react-router-dom';
 
 const Layout = ({ children }) => {
   const location = useLocation();
+  const isLog =
+    location.pathname.startsWith('/notes') ||
+    location.pathname.startsWith('/garden');
 
   const navigation = [
     { name: 'Home', href: '/' },
@@ -35,7 +38,13 @@ const Layout = ({ children }) => {
         </div>
       </header>
 
-      <main className="max-w-4xl mx-auto px-8 md:px-12 py-10">
+      <main
+        className={
+          isLog
+            ? 'w-full max-w-none px-8 md:px-12 py-10'
+            : 'max-w-4xl mx-auto px-8 md:px-12 py-10'
+        }
+      >
         {children}
       </main>
     </div>

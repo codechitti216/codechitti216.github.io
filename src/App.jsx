@@ -12,9 +12,9 @@ function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/notes" element={<Notes />} />
-          <Route path="/notes/:id" element={<NoteDetail />} />
+          <Route path="/notes/*" element={<NoteDetail />} />
           <Route path="/garden" element={<Notes />} />
-          <Route path="/garden/:id" element={<NoteDetail />} />
+          <Route path="/garden/*" element={<NoteDetail />} />
         </Routes>
       </Layout>
     </Router>

@@ -1,17 +1,37 @@
 import fm from 'front-matter';
 
-// Import all markdown files from content directories
-const gardenModules = import.meta.glob('/content/logs/*.md', { as: 'raw', eager: true });
+// Topic folders: content/01/*.md, content/02/*.md, …
+const gardenModules = import.meta.glob('/content/**/*.md', { as: 'raw', eager: true });
+
+/** `-> [content/01/note.md]` — path under content/ is the slug. */
+export function slugFromPath(raw) {
+  return String(raw || '')
+    .trim()
+    .replace(/\\/g, '/')
+    .replace(/^\/+/, '')
+    .replace(/^\.\//, '')
+    .toLowerCase();
+}
 
 function parseContent(rawContent, filePath) {
   const { attributes, body } = fm(rawContent);
-  // Extract slug from file path
-  const slug = filePath.split('/').pop().replace('.md', '').toLowerCase().replace(/\s+/g, '-');
   return {
-    slug,
+    slug: slugFromPath(filePath),
     ...attributes,
     body,
   };
+}
+
+function isLogEntry(item) {
+  const name = item.slug.split('/').pop();
+  if (name === 'readme.md') return false;
+  if (name === 'template.md') return false;
+  return Boolean(item.title);
+}
+
+/** Omitted `published` counts as published. Only `published: false` is a draft. */
+export function isPublished(item) {
+  return item?.published !== false;
 }
 
 export function getAllContent() {
@@ -19,35 +39,86 @@ export function getAllContent() {
 
   for (const [path, raw] of Object.entries(gardenModules)) {
     const parsed = parseContent(raw, path);
-    if (parsed.published !== false) {
+    if (isLogEntry(parsed)) {
       items.push(parsed);
     }
   }
 
   // Sort by date descending
-  items.sort((a, b) => new Date(b.date) - new Date(a.date));
+  items.sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
   return items;
 }
 
-export function getContentBySlug(slug) {
+/** Exact slug, or unique basename (e.g. `Pilot.md` → `content/01/pilot.md`). */
+export function resolveContent(slugOrPath) {
+  const key = slugFromPath(decodeURIComponent(slugOrPath || ''));
+  if (!key) return null;
   const all = getAllContent();
-  return all.find(item => item.slug === slug) || null;
+  const exact = all.find((entry) => entry.slug === key);
+  if (exact) return exact;
+  const base = key.split('/').pop();
+  const matches = all.filter((entry) => entry.slug.split('/').pop() === base);
+  return matches.length === 1 ? matches[0] : null;
+}
+
+/** Mains only: root mains + hand-promoted nested threads (`main: true`). */
+export function getMainContent() {
+  return getAllContent().filter((item) => item.main === true);
+}
+
+/** Published mains for the public log index. */
+export function getPublishedMainContent() {
+  return getMainContent().filter(isPublished);
+}
+
+export function getContentBySlug(slug) {
+  const item = resolveContent(slug);
+  if (!item) return null;
+  // Drafts stay off direct URLs; threads still resolve via getAllContent/getChildrenOf.
+  if (!isPublished(item) && item.main === true) return null;
+  return item;
+}
+
+const marker = /->\s*\[([^\]\r\n]+?)\]/g;
+
+export function getThreadSlugsFromBody(body = '') {
+  const slugs = [];
+  marker.lastIndex = 0;
+  let m;
+  while ((m = marker.exec(body)) !== null) {
+    const slug = slugFromPath(m[1]);
+    if (slug) slugs.push(slug);
+  }
+  return slugs;
+}
+
+/** Turn -> [path] into a link react-markdown will keep. */
+export function injectThreadMarkers(body = '') {
+  return body.replace(/->\s*\[([^\]\r\n]+?)\]/g, (_, path) => `[↗](transclude:${slugFromPath(path)})`);
+}
+
+/** Resolve threads marked in a page body (order preserved). */
+export function getChildrenOf(item) {
+  if (!item?.body) return [];
+  return getThreadSlugsFromBody(item.body)
+    .map((slug) => resolveContent(slug))
+    .filter(Boolean);
 }
 
 export function getContentByTier(tier) {
-  return getAllContent().filter(item => item.tier === tier);
+  return getAllContent().filter((item) => item.tier === tier);
 }
 
 export function getContentByDomain(domain) {
-  return getAllContent().filter(item =>
-    item.tags && item.tags.some(t => t.toLowerCase().includes(domain.toLowerCase()))
+  return getAllContent().filter((item) =>
+    item.tags && item.tags.some((t) => t.toLowerCase().includes(domain.toLowerCase()))
   );
 }
 
 export function getAllTags() {
   const tags = new Set();
-  getAllContent().forEach(item => {
-    if (item.tags) item.tags.forEach(t => tags.add(t));
+  getAllContent().forEach((item) => {
+    if (item.tags) item.tags.forEach((t) => tags.add(t));
   });
   return [...tags].sort();
 }
