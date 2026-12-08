@@ -151,6 +151,104 @@
     overflow: visible;
   }
 
+  .prose p:has(> .shot) {
+    margin: 0.85rem 0 1.1rem;
+  }
+
+  .prose .shot {
+    display: block;
+    max-width: 22em;
+  }
+
+  .prose .shot img,
+  .prose .shot video {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid #e7e5e4;
+    background: #fafaf9;
+  }
+
+  .prose .shot__cap {
+    display: none;
+  }
+
+  .prose table {
+    width: auto;
+    max-width: 100%;
+    margin: 0.85rem 0 1.35rem;
+    border-collapse: separate;
+    border-spacing: 0.65rem 0.25rem;
+    table-layout: fixed;
+  }
+
+  .prose thead th {
+    padding: 0 0.15rem 0.35rem;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #78716c;
+    text-align: center;
+    border: 0;
+  }
+
+  .prose tbody td {
+    width: 11.5em;
+    padding: 0;
+    vertical-align: top;
+    border: 0;
+  }
+
+  .prose td .shot {
+    max-width: 11.5em;
+  }
+
+  .prose td .shot img,
+  .prose td .shot video {
+    width: 11.5em;
+    max-width: 100%;
+  }
+
+  @media (max-width: 640px) {
+    .prose table,
+    .prose thead,
+    .prose tbody,
+    .prose th,
+    .prose td,
+    .prose tr {
+      display: block;
+      width: 100%;
+    }
+
+    .prose thead {
+      display: none;
+    }
+
+    .prose tbody td {
+      width: 100%;
+      margin-bottom: 0.85rem;
+    }
+
+    .prose td .shot,
+    .prose td .shot img,
+    .prose td .shot video {
+      max-width: 100%;
+      width: 100%;
+    }
+
+    .prose td .shot__cap {
+      display: block;
+      margin-top: 0.35rem;
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #78716c;
+    }
+  }
+
   /* A stem only where a branch leaves. The rest of the writing is plain. */
   .fork {
     display: flex;
@@ -314,34 +412,6 @@
   
   .prose pre code {
     @apply bg-transparent p-0;
-  }
-  
-  /* Paper-like texture */
-  .paper-texture {
-    background-image: 
-      linear-gradient(90deg, transparent 79px, #abced4 79px, #abced4 81px, transparent 81px),
-      linear-gradient(#eee .1em, transparent .1em);
-    background-size: 100% 1.2em;
-  }
-  
-  /* Margin annotations style */
-  .margin-note {
-    @apply text-xs text-gray-500 italic;
-  }
-  
-  /* Tag styling */
-  .tag {
-    @apply inline-block bg-gray-100 text-gray-700 px-2 py-1 rounded-full text-xs mr-2 mb-2;
-  }
-  
-  /* Card styling for projects and garden entries */
-  .content-card {
-    @apply bg-white border border-gray-200 rounded-lg p-6 shadow-sm hover:shadow-md transition-shadow;
-  }
-  
-  /* Academic link styling */
-  .academic-link {
-    @apply text-blue-700 hover:text-blue-900 underline decoration-1 underline-offset-2;
   }
 }
 

@@ -9,6 +9,26 @@ function allowCommentUrls(url) {
   return defaultUrlTransform(url);
 }
 
+const VIDEO_EXT = /\.(mp4|webm|ogv|mov)(\?.*)?$/i;
+
+function Shot({ src, alt }) {
+  const caption = alt ? <span className="shot__cap">{alt}</span> : null;
+  if (src && VIDEO_EXT.test(src)) {
+    return (
+      <span className="shot">
+        <video src={src} controls playsInline preload="metadata" aria-label={alt || undefined} />
+        {caption}
+      </span>
+    );
+  }
+  return (
+    <span className="shot">
+      <img src={src} alt={alt || ''} loading="lazy" />
+      {caption}
+    </span>
+  );
+}
+
 function plan(body = '') {
   const items = [];
   let n = 0;
@@ -122,6 +142,7 @@ export default function MarginProse({ body }) {
         urlTransform={allowCommentUrls}
         remarkPlugins={[remarkGfm]}
         components={{
+          img: Shot,
           a: ({ href, children }) => {
             if (href && href.startsWith('comment:')) {
               const n = Number(href.slice('comment:'.length));

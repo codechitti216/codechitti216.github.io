@@ -74,64 +74,7 @@ export function getPublishedMainContent() {
 export function getContentBySlug(slug) {
   const item = resolveContent(slug);
   if (!item) return null;
-  // Drafts stay off direct URLs; threads still resolve via getAllContent/getChildrenOf.
+  // Unpublished mains stay off direct URLs; thread children still resolve.
   if (!isPublished(item) && item.main === true) return null;
   return item;
 }
-
-const marker = /->\s*\[([^\]\r\n]+?)\]/g;
-
-export function getThreadSlugsFromBody(body = '') {
-  const slugs = [];
-  marker.lastIndex = 0;
-  let m;
-  while ((m = marker.exec(body)) !== null) {
-    const slug = slugFromPath(m[1]);
-    if (slug) slugs.push(slug);
-  }
-  return slugs;
-}
-
-/** Turn -> [path] into a link react-markdown will keep. */
-export function injectThreadMarkers(body = '') {
-  return body.replace(/->\s*\[([^\]\r\n]+?)\]/g, (_, path) => `[↗](transclude:${slugFromPath(path)})`);
-}
-
-/** Resolve threads marked in a page body (order preserved). */
-export function getChildrenOf(item) {
-  if (!item?.body) return [];
-  return getThreadSlugsFromBody(item.body)
-    .map((slug) => resolveContent(slug))
-    .filter(Boolean);
-}
-
-export function getContentByTier(tier) {
-  return getAllContent().filter((item) => item.tier === tier);
-}
-
-export function getContentByDomain(domain) {
-  return getAllContent().filter((item) =>
-    item.tags && item.tags.some((t) => t.toLowerCase().includes(domain.toLowerCase()))
-  );
-}
-
-export function getAllTags() {
-  const tags = new Set();
-  getAllContent().forEach((item) => {
-    if (item.tags) item.tags.forEach((t) => tags.add(t));
-  });
-  return [...tags].sort();
-}
-
-// Tier definitions for display
-export const TIERS = {
-  seed: { label: 'Seed', description: 'A question or hypothesis', color: 'text-emerald-700 bg-emerald-50 border-emerald-200' },
-  note: { label: 'Note', description: 'First-principles explainer', color: 'text-blue-700 bg-blue-50 border-blue-200' },
-  notebook: { label: 'Notebook', description: 'Build from scratch + analysis', color: 'text-violet-700 bg-violet-50 border-violet-200' },
-  experiment: { label: 'Experiment', description: 'Hypothesis-driven research', color: 'text-amber-700 bg-amber-50 border-amber-200' },
-  paper: { label: 'Paper', description: 'Full arxiv preprint', color: 'text-rose-700 bg-rose-50 border-rose-200' },
-  tool: { label: 'Tool', description: 'Open-source library or code', color: 'text-gray-700 bg-gray-50 border-gray-200' },
-  research: { label: 'Research', description: 'Research exploration', color: 'text-indigo-700 bg-indigo-50 border-indigo-200' },
-};
-
-export const DOMAINS = ['Perception & Vision', 'LLMs & Language', 'RL & Multi-Agent', 'Mathematical Foundations'];

@@ -9,7 +9,7 @@ const timeline = [
     url: 'https://www.jocata.com/',
     role: 'ML Research & Development',
     period: 'Sep 2026 – Present',
-    description: "A BillDesk subsidiary. Working on ML research and development in credit risk modelling and persona scoring for some of the premier institutions in the country.",
+    description: "A BillDesk subsidiary. Working on ML research and development in credit risk modelling and persona scoring for some of the leading institutions in the country.",
     mentors: [],
     links: [],
   },
@@ -244,18 +244,26 @@ export default function Home() {
           <p className="text-base text-gray-600 leading-relaxed">
             Either contribute to the rise of AI or become so good at something that you're irreplaceable. Chasing the intersection of both.
           </p>
-          <p className="text-sm text-gray-400">
-            When I'm not doing that, I'm{' '}
-            <a
-              href="https://www.instagram.com/garagesuri216/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-gray-700 transition-colors underline decoration-gray-300 underline-offset-2"
-            >
-              recreating epic soundtracks on GarageBand
-            </a>
-            . My GOATs: A R Rahman, Ilayaraja, Hans Zimmer, Ludwig Göransson.
-          </p>
+          <div className="text-sm text-gray-400 space-y-2">
+  <p>
+    When I'm not doing that, I'm{' '}
+    <a
+      href="https://www.instagram.com/garagesuri216/"
+      target="_blank"
+      rel="noopener noreferrer"
+      className="hover:text-gray-700 transition-colors underline decoration-gray-300 underline-offset-2"
+    >
+      recreating epic soundtracks on GarageBand.
+    </a>
+  </p>
+  <p>
+    I also play the Mridangam, a South Indian percussion instrument.
+  </p>
+  <p>
+    My GOATs: A R Rahman, Ilayaraja, Hans Zimmer, Ludwig Göransson.
+  </p>
+</div>
+
           <div className="flex items-center gap-5 pt-1 text-sm text-gray-400">
             <a href="mailto:suryachitti216@gmail.com" className="flex items-center gap-1.5 hover:text-gray-700 transition-colors">
               <Mail className="h-3.5 w-3.5" /> Email
