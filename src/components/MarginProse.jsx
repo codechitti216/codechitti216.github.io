@@ -2,7 +2,14 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import ReactMarkdown, { defaultUrlTransform } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import remarkMath from 'remark-math';
+import rehypeKatex from 'rehype-katex';
+import 'katex/dist/katex.min.css';
 import { getContentBySlug, slugFromPath } from '../lib/content';
+import { convertLatexDelimiters } from '../lib/mathMarkdown';
+
+const remarkPlugins = [remarkGfm, remarkMath];
+const rehypePlugins = [[rehypeKatex, { throwOnError: false }]];
 
 function allowCommentUrls(url) {
   if (url.startsWith('comment:')) return url;
@@ -69,6 +76,7 @@ function placePopup(mark, pop) {
  */
 export default function MarginProse({ body }) {
   const { injected, items } = useMemo(() => plan(body), [body]);
+  const markdown = useMemo(() => convertLatexDelimiters(injected), [injected]);
   const byN = useMemo(() => new Map(items.map((item) => [item.n, item])), [items]);
   const marks = useRef(new Map());
   const popRef = useRef(null);
@@ -140,7 +148,8 @@ export default function MarginProse({ body }) {
     <div className="branch-log">
       <ReactMarkdown
         urlTransform={allowCommentUrls}
-        remarkPlugins={[remarkGfm]}
+        remarkPlugins={remarkPlugins}
+        rehypePlugins={rehypePlugins}
         components={{
           img: Shot,
           a: ({ href, children }) => {
@@ -185,7 +194,7 @@ export default function MarginProse({ body }) {
           },
         }}
       >
-        {injected}
+        {markdown}
       </ReactMarkdown>
 
       {child && (

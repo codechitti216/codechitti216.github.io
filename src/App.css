@@ -413,6 +413,13 @@
   .prose pre code {
     @apply bg-transparent p-0;
   }
+
+  .prose .katex-display {
+    overflow-x: auto;
+    overflow-y: hidden;
+    max-width: 100%;
+    padding-bottom: 0.2em;
+  }
 }
 
 /* Custom font classes */
