@@ -3,7 +3,7 @@ title: "Can a Neural network learn to hit the cue ball head on?"
 date: "2026-12-01"
 main: false
 published: true
-parent: content/main.md
+parent: content/10/main.md
 ---
 As the title suggests, the point of this is mini side quest is very simple. Can a neural network learn in which angle to hit the cue ball in order to hit the red ball head on. 
 
