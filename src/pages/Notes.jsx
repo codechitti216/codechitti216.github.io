@@ -66,7 +66,7 @@ export default function Notes() {
         <div className="log__title">
           <h1>Log</h1>
           <p className="log__aside">
-            Here is where you can understand what I think about, how I think about it, how I work on those thoughts and learn.
+            Here is where you can look into what I think, how I think, how I work on my thoughts and how I learn.
           </p>
         </div>
         <input
