@@ -44,41 +44,46 @@ function contentMedia() {
     }
   }
 
+  function serveContentMedia(req, res, next) {
+    const file = fileFor(req.url || '');
+    if (!file) return next();
+    const stat = fs.statSync(file);
+    const type = MIME[path.extname(file).toLowerCase()] || 'application/octet-stream';
+    const range = req.headers.range;
+    if (range) {
+      const match = /bytes=(\d*)-(\d*)/.exec(range);
+      if (!match) return next();
+      const start = match[1] ? Number(match[1]) : 0;
+      const end = match[2] ? Number(match[2]) : stat.size - 1;
+      if (Number.isNaN(start) || Number.isNaN(end) || start > end || start >= stat.size) {
+        res.writeHead(416, { 'Content-Range': `bytes */${stat.size}` });
+        res.end();
+        return;
+      }
+      res.writeHead(206, {
+        'Content-Range': `bytes ${start}-${end}/${stat.size}`,
+        'Accept-Ranges': 'bytes',
+        'Content-Length': end - start + 1,
+        'Content-Type': type,
+      });
+      fs.createReadStream(file, { start, end }).pipe(res);
+      return;
+    }
+    res.writeHead(200, {
+      'Content-Length': stat.size,
+      'Content-Type': type,
+      'Accept-Ranges': 'bytes',
+    });
+    fs.createReadStream(file).pipe(res);
+  }
+
   return {
     name: 'content-media',
     configureServer(server) {
-      server.middlewares.use((req, res, next) => {
-        const file = fileFor(req.url || '');
-        if (!file) return next();
-        const stat = fs.statSync(file);
-        const type = MIME[path.extname(file).toLowerCase()] || 'application/octet-stream';
-        const range = req.headers.range;
-        if (range) {
-          const match = /bytes=(\d*)-(\d*)/.exec(range);
-          if (!match) return next();
-          const start = match[1] ? Number(match[1]) : 0;
-          const end = match[2] ? Number(match[2]) : stat.size - 1;
-          if (Number.isNaN(start) || Number.isNaN(end) || start > end || start >= stat.size) {
-            res.writeHead(416, { 'Content-Range': `bytes */${stat.size}` });
-            res.end();
-            return;
-          }
-          res.writeHead(206, {
-            'Content-Range': `bytes ${start}-${end}/${stat.size}`,
-            'Accept-Ranges': 'bytes',
-            'Content-Length': end - start + 1,
-            'Content-Type': type,
-          });
-          fs.createReadStream(file, { start, end }).pipe(res);
-          return;
-        }
-        res.writeHead(200, {
-          'Content-Length': stat.size,
-          'Content-Type': type,
-          'Accept-Ranges': 'bytes',
-        });
-        fs.createReadStream(file).pipe(res);
-      });
+      server.middlewares.use(serveContentMedia);
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use(serveContentMedia);
     },
     closeBundle() {
       const dest = path.resolve(__dirname, 'dist/content');

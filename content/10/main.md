@@ -19,3 +19,11 @@ Now, just for thrills.. asked my agent to simulate a break and record a video of
 
 So yeah.. the sim works.. to start with the experiments, lets see if a neural network can learn to touch the ball in a supervised manner. -> [dl_agent1.md]
 
+The network can learn the atan2(dy, dx) function clearly. I still had a running thought in my mind... in AlphaGo, there are multiple components responsible for individual tasks like 
+- Takes the board positions and predicts the probabilities over all the legal moves
+- Building a tree from that position
+- Evaluating every position in that tree
+
+and things like that.. So, I wanted to think about exploring the possibility of having multiple sub networks for each individual task similar to that of AlphaGo than to just design the reward function and hope that self play and adversarial learning ensure the target behavior emerges. -> [content/10/modular_networks.md]
+
+Coming back to the lens of a single agent figuring out everything, if it is left with one target pocket and need to figure out hitting it again and again until it pots it and gets the signal from the reward function, what happens? -> [/content/10/play_until_pot.md]

@@ -3,37 +3,68 @@ import { Link } from 'react-router-dom';
 import ReactMarkdown, { defaultUrlTransform } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
+import rehypeRaw from 'rehype-raw';
+import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
 import rehypeKatex from 'rehype-katex';
 import 'katex/dist/katex.min.css';
 import { getContentBySlug, slugFromPath } from '../lib/content';
-import { convertLatexDelimiters } from '../lib/mathMarkdown';
+import MermaidDiagram from './MermaidDiagram';
 
 const remarkPlugins = [remarkGfm, remarkMath];
-const rehypePlugins = [[rehypeKatex, { throwOnError: false }]];
+const sanitizeSchema = {
+  ...defaultSchema,
+  protocols: {
+    ...defaultSchema.protocols,
+    href: [...(defaultSchema.protocols?.href || []), 'comment'],
+  },
+};
+const rehypePlugins = [rehypeRaw, [rehypeSanitize, sanitizeSchema], [rehypeKatex, { throwOnError: false }]];
 
 function allowCommentUrls(url) {
   if (url.startsWith('comment:')) return url;
   return defaultUrlTransform(url);
 }
 
+function flattenText(node) {
+  if (node == null || typeof node === 'boolean') return '';
+  if (typeof node === 'string' || typeof node === 'number') return String(node);
+  if (Array.isArray(node)) return node.map(flattenText).join('');
+  if (typeof node === 'object' && node.props?.children != null) {
+    return flattenText(node.props.children);
+  }
+  return '';
+}
+
 const VIDEO_EXT = /\.(mp4|webm|ogv|mov)(\?.*)?$/i;
 
-function Shot({ src, alt }) {
-  const caption = alt ? <span className="shot__cap">{alt}</span> : null;
+/** `![alt](file)` shows the file. `[text](file)` stays a link. */
+function MarkdownMedia({ src, alt, title }) {
   if (src && VIDEO_EXT.test(src)) {
     return (
-      <span className="shot">
-        <video src={src} controls playsInline preload="metadata" aria-label={alt || undefined} />
-        {caption}
-      </span>
+      <video
+        src={src}
+        controls
+        playsInline
+        preload="metadata"
+        aria-label={alt || undefined}
+        title={title}
+      />
     );
   }
-  return (
-    <span className="shot">
-      <img src={src} alt={alt || ''} loading="lazy" />
-      {caption}
-    </span>
-  );
+  return <img src={src} alt={alt || ''} title={title} />;
+}
+
+function mermaidChartFromPre(children) {
+  const list = Array.isArray(children) ? children : [children];
+  for (const child of list) {
+    if (!child || typeof child !== 'object') continue;
+    const cls = child.props?.className;
+    const className = Array.isArray(cls) ? cls.join(' ') : String(cls || '');
+    if (/(^|\s)language-mermaid(\s|$)/.test(className)) {
+      return flattenText(child.props.children).replace(/\n$/, '');
+    }
+  }
+  return null;
 }
 
 function plan(body = '') {
@@ -76,7 +107,6 @@ function placePopup(mark, pop) {
  */
 export default function MarginProse({ body }) {
   const { injected, items } = useMemo(() => plan(body), [body]);
-  const markdown = useMemo(() => convertLatexDelimiters(injected), [injected]);
   const byN = useMemo(() => new Map(items.map((item) => [item.n, item])), [items]);
   const marks = useRef(new Map());
   const popRef = useRef(null);
@@ -151,7 +181,12 @@ export default function MarginProse({ body }) {
         remarkPlugins={remarkPlugins}
         rehypePlugins={rehypePlugins}
         components={{
-          img: Shot,
+          img: MarkdownMedia,
+          pre: ({ children, ...props }) => {
+            const chart = mermaidChartFromPre(children);
+            if (chart != null) return <MermaidDiagram chart={chart} />;
+            return <pre {...props}>{children}</pre>;
+          },
           a: ({ href, children }) => {
             if (href && href.startsWith('comment:')) {
               const n = Number(href.slice('comment:'.length));
@@ -194,7 +229,7 @@ export default function MarginProse({ body }) {
           },
         }}
       >
-        {markdown}
+        {injected}
       </ReactMarkdown>
 
       {child && (
